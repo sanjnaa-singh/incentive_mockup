@@ -58,7 +58,7 @@ const stageMeta: Record<WorkspaceStage, { title: string; subtitle: string }> = {
   },
   bank_sent: {
     title: "4. Confirm UTR — settle bank transfers",
-    subtitle: "Upload the bank return sheet to record UTRs and mark requests as Paid.",
+    subtitle: "Upload a single bank return sheet using Upload payment sheet above to match and settle transfers.",
   },
   paid: {
     title: "5. Paid — completed history",

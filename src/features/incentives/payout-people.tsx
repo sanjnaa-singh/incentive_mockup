@@ -651,44 +651,141 @@ export function PayoutPeople({
                 </Button>
               </div>
             ) : preview && preview.count > 0 && preview.from && preview.to ? (
-              <div className="space-y-3">
-                <div className="rounded-xl border bg-background p-4 shadow-xs">
-                  <div className="flex items-baseline justify-between">
-                    <span className="text-xs font-medium text-muted-foreground">Batch total (before tax)</span>
-                    <span className="text-xs text-muted-foreground">
-                      {preview.people.length} {preview.people.length === 1 ? "person" : "people"} · {preview.count} leads
-                    </span>
-                  </div>
-                  <p className="mt-1 text-2xl font-bold tabular-nums text-foreground">{money(preview.grossTotal)}</p>
-                  <p className="mt-0.5 text-xs text-muted-foreground">
-                    {formatPayoutPeriod(preview.from, preview.to)}
-                  </p>
+              <div className="space-y-3 animate-in fade-in slide-in-from-right-2 duration-200">
+                {/* Perforated Payout Voucher Ticket */}
+                <div className="relative overflow-hidden rounded-2xl border border-primary/20 bg-background shadow-sm">
+                  <div className="bg-gradient-to-br from-indigo-50/90 via-background to-slate-50 px-4 pt-4 pb-3.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-100/80 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-800">
+                        <span className="size-1.5 rounded-full bg-indigo-600" />
+                        Payout Voucher
+                      </span>
+                      <span className="text-[11px] font-medium text-muted-foreground">
+                        {preview.people.length} {preview.people.length === 1 ? "person" : "people"} · {preview.count} {preview.count === 1 ? "lead" : "leads"}
+                      </span>
+                    </div>
 
-                  <div className="mt-3 max-h-44 space-y-1.5 overflow-y-auto border-t pt-3">
-                    {preview.people.map((p) => (
-                      <div key={p.userId} className="flex items-center justify-between text-xs">
-                        <span className="truncate font-medium text-foreground">
-                          {nameMap.get(p.userId) ?? `Employee ${p.userId}`}
-                          <span className="ml-1 text-muted-foreground">({p.count})</span>
-                        </span>
-                        <span className="font-semibold tabular-nums">{money(p.grossTotal)}</span>
-                      </div>
-                    ))}
+                    <div className="mt-2.5 flex items-baseline justify-between gap-2">
+                      <p className="text-2xl font-bold tracking-tight tabular-nums text-foreground">
+                        {money(preview.grossTotal)}
+                      </p>
+                      <span className="text-[11px] text-muted-foreground">before tax</span>
+                    </div>
+                    <p className="mt-0.5 text-[11px] text-muted-foreground">
+                      Period: {formatPayoutPeriod(preview.from, preview.to)}
+                    </p>
+
+                    {/* Pool share meter */}
+                    {(() => {
+                      const poolTotal = rows.reduce((sum, r) => sum + r.total, 0);
+                      const sharePct = poolTotal > 0 ? Math.min(100, Math.round((preview.grossTotal / poolTotal) * 100)) : 0;
+                      return poolTotal > 0 ? (
+                        <div className="mt-3 space-y-1">
+                          <div className="flex items-center justify-between text-[10px] font-medium text-muted-foreground">
+                            <span>Selected share of list</span>
+                            <span className="tabular-nums text-foreground">{sharePct}% ({money(poolTotal)} total)</span>
+                          </div>
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-muted">
+                            <div
+                              className="h-full rounded-full bg-indigo-600 transition-all duration-300"
+                              style={{ width: `${Math.max(6, sharePct)}%` }}
+                            />
+                          </div>
+                        </div>
+                      ) : null;
+                    })()}
+                  </div>
+
+                  {/* Perforated tear line with side notches */}
+                  <div className="relative flex items-center">
+                    <span aria-hidden="true" className="-ml-2 size-4 rounded-full border bg-muted/40" />
+                    <div className="h-px flex-1 border-t border-dashed border-border" />
+                    <span aria-hidden="true" className="-mr-2 size-4 rounded-full border bg-muted/40" />
+                  </div>
+
+                  {/* Interactive employee breakdown inside voucher */}
+                  <div className="max-h-52 divide-y overflow-y-auto px-3 py-1.5">
+                    {preview.people.map((p) => {
+                      const personName = nameMap.get(p.userId) ?? `Employee ${p.userId}`;
+                      const personRow = rows.find((r) => r.userId === p.userId);
+                      return (
+                        <div
+                          key={p.userId}
+                          className="group flex items-center justify-between gap-2 py-2 animate-in fade-in duration-150"
+                        >
+                          <button
+                            type="button"
+                            onClick={() => personRow && setInspector({ kind: "person", row: personRow, filter })}
+                            className="flex min-w-0 flex-1 items-center gap-2.5 text-left"
+                          >
+                            <span className="flex size-7 shrink-0 items-center justify-center rounded-full bg-indigo-50 text-[10px] font-bold text-indigo-700">
+                              {initials(personName)}
+                            </span>
+                            <div className="min-w-0">
+                              <p className="truncate text-xs font-semibold text-foreground group-hover:text-primary">
+                                {personName}
+                              </p>
+                              <p className="truncate text-[10px] text-muted-foreground">
+                                {p.count} {p.count === 1 ? "vehicle" : "vehicles"}
+                                {personRow ? ` · ${personRow.categories.map((c) => c.name).join(", ")}` : ""}
+                              </p>
+                            </div>
+                          </button>
+
+                          <div className="flex shrink-0 items-center gap-1.5">
+                            <span className="text-xs font-bold tabular-nums text-foreground">{money(p.grossTotal)}</span>
+                            <button
+                              type="button"
+                              aria-label={`Remove ${personName}`}
+                              onClick={() => {
+                                if (items.size > 0) {
+                                  setItems((prev) => {
+                                    const next = new Map(prev);
+                                    for (const [lid, uid] of next) if (uid === p.userId) next.delete(lid);
+                                    return next;
+                                  });
+                                } else {
+                                  setPeople((prev) => {
+                                    const next = new Map(prev);
+                                    next.delete(p.userId);
+                                    return next;
+                                  });
+                                }
+                              }}
+                              className="rounded-full p-1 text-muted-foreground hover:bg-muted hover:text-foreground"
+                            >
+                              <X className="size-3" />
+                            </button>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Destination preview strip */}
+                  <div className="flex items-center justify-between border-t bg-muted/30 px-4 py-2 text-[11px] text-muted-foreground">
+                    <span>Creates {preview.people.length} {preview.people.length === 1 ? "request" : "requests"}</span>
+                    <span className="font-medium text-amber-700">Next → 2. Approval</span>
                   </div>
                 </div>
 
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
                     <label htmlFor="batch-note" className="text-xs font-medium text-foreground">
                       Note for approver
                     </label>
-                    <div className="flex gap-1">
-                      {["Monthly payout", "Incentive batch"].map((preset) => (
+                    <div className="flex flex-wrap gap-1">
+                      {["Monthly payout", "Incentive batch", "Verified leads"].map((preset) => (
                         <button
                           key={preset}
                           type="button"
                           onClick={() => setComment(preset)}
-                          className="rounded-full border bg-background px-2 py-0.5 text-[10px] font-medium text-muted-foreground hover:text-foreground"
+                          className={cn(
+                            "rounded-full border px-2 py-0.5 text-[10px] font-medium transition-colors",
+                            comment === preset
+                              ? "border-primary bg-primary/10 text-primary"
+                              : "bg-background text-muted-foreground hover:text-foreground",
+                          )}
                         >
                           {preset}
                         </button>
@@ -700,7 +797,7 @@ export function PayoutPeople({
                     rows={2}
                     maxLength={1000}
                     disabled={sendBatch.isPending}
-                    placeholder="Add context for the approver…"
+                    placeholder="Pick a quick note above or write your own…"
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
                     className="w-full rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -708,7 +805,7 @@ export function PayoutPeople({
                 </div>
 
                 <Button
-                  className="w-full"
+                  className="w-full shadow-xs"
                   disabled={!comment.trim() || sendBatch.isPending}
                   loading={sendBatch.isPending}
                   onClick={() => sendBatch.mutate(preview.reviewToken)}

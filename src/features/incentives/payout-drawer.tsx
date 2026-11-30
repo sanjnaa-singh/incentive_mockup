@@ -156,10 +156,6 @@ export function PayoutDrawer({
     requestActions?.caps.export &&
     req.statuses.some((s) => s === "approved" || s === "payment_waiting") &&
     (req.outstandingAmount ?? req.grossTotal) > 0;
-  const canSettle =
-    req &&
-    requestActions?.caps.settle &&
-    req.statuses.some((s) => s === "approved" || s === "payment_waiting");
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-[1px]" onClick={onClose}>
@@ -417,11 +413,6 @@ export function PayoutDrawer({
                 {canSend && (
                   <Button size="sm" variant="outline" onClick={() => requestActions.onAction("sent", req)}>
                     <Send /> Mark sent
-                  </Button>
-                )}
-                {canSettle && (
-                  <Button size="sm" onClick={() => { onClose(); requestActions.onOpenSettlement(); }}>
-                    Upload return sheet
                   </Button>
                 )}
                 <Button size="sm" variant="ghost" onClick={onClose}>

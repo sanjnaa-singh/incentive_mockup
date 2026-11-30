@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useInfiniteQuery, useMutation, useQuery } from "@tanstack/react-query";
-import { ArrowRight, CheckCircle2, ChevronRight, Clock, Download, Filter, Search, Send, Upload, X, XCircle } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronRight, Clock, Download, Filter, Search, Send, X, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -725,11 +725,6 @@ export function PayoutRequests({
                               onClick={(e) => confirm("sent", [r], e.currentTarget)}
                             >
                               <Send className="size-3.5" /> Mark sent
-                            </Button>
-                          )}
-                          {(mode === "bank_sent" || status === "partially_paid") && caps.settle && r.statuses.includes("payment_waiting") && (
-                            <Button size="sm" className="h-8 px-2.5 text-xs" onClick={onOpenSettlement}>
-                              <Upload className="size-3.5" /> Settle
                             </Button>
                           )}
                           <Button size="sm" variant="ghost" aria-label={`Details for ${id}`} className="h-8 px-2" onClick={() => setInspected(r)}>
